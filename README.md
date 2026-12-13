@@ -26,6 +26,7 @@ watch the repo to see them land.
 | [DNSSEC Matrix](dnssec-matrix/) | Web / Networking | Web console + your own script |
 | [TLS Session Hijack](tls-session-hijack/) | Network / Cryptography | TCP service (Python) |
 | [The Leaky Warehouse](leaky-warehouse/) | Web | Web service (Node.js) |
+| [WebSocket Masking Mismatch](websocket-mismatch/) | Web / Networking | WebSocket service (Python) |
 
 ## Quick start
 
