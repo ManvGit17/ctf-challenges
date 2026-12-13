@@ -24,6 +24,7 @@ watch the repo to see them land.
 | [The Impostor Resolver](impostor-resolver/) | Web / Networking | Web console + your own script |
 | [The Handshake Skimmer](handshake-skimmer/) | Forensics / Reverse Engineering | HTTP API + Linux binary |
 | [DNSSEC Matrix](dnssec-matrix/) | Web / Networking | Web console + your own script |
+| [TLS Session Hijack](tls-session-hijack/) | Network / Cryptography | TCP service (Python) |
 
 ## Quick start
 
