@@ -27,6 +27,7 @@ watch the repo to see them land.
 | [TLS Session Hijack](tls-session-hijack/) | Network / Cryptography | TCP service (Python) |
 | [The Leaky Warehouse](leaky-warehouse/) | Web | Web service (Node.js) |
 | [WebSocket Masking Mismatch](websocket-mismatch/) | Web / Networking | WebSocket service (Python) |
+| [The Modbus Matrix](modbus-matrix/) | Web / Networking | Modbus TCP service (Python) |
 
 ## Quick start
 
