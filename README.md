@@ -25,6 +25,7 @@ watch the repo to see them land.
 | [The Handshake Skimmer](handshake-skimmer/) | Forensics / Reverse Engineering | HTTP API + Linux binary |
 | [DNSSEC Matrix](dnssec-matrix/) | Web / Networking | Web console + your own script |
 | [TLS Session Hijack](tls-session-hijack/) | Network / Cryptography | TCP service (Python) |
+| [The Leaky Warehouse](leaky-warehouse/) | Web | Web service (Node.js) |
 
 ## Quick start
 
