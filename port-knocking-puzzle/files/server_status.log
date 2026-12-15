@@ -1,0 +1,15 @@
+[10:00:01] [INFO] System boot sequence initiated.
+[10:00:02] [DEBUG] Allocating dynamic port mapping for firewall daemon...
+[10:00:02] [DEBUG] Node A: bound to 8014 (status: standby)
+[10:00:02] [DEBUG] Node B: bound to 8033 (status: active)
+[10:00:02] [DEBUG] Node C: bound to 8021 (status: active)
+[10:00:03] [DEBUG] Node D: bound to 8045 (status: active)
+[10:00:03] [DEBUG] Node E: bound to 8011 (status: active)
+[10:00:03] [DEBUG] Node F: bound to 8019 (status: standby)
+[10:00:04] [INFO] Node C experiencing high latency...
+[10:00:04] [DEBUG] Node C: re-bound to 8022 (status: active)
+[10:00:05] [WARN] Port 8022 is in use by another process. Node C re-bind failed! Reverting to previous port.
+[10:00:06] [INFO] Firewall daemon ready.
+[10:00:06] [INFO] Firewall rule loaded: KNOCK_SEQ = [B, C, D, E]
+[10:00:06] [INFO] Sequence must be completed within 1000ms.
+[10:00:06] [WARN] Strict mode enabled: Probing an incorrect port in the sequence locks out the origin IP for 300 seconds.
