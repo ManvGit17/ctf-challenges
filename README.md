@@ -28,6 +28,7 @@ watch the repo to see them land.
 | [The Leaky Warehouse](leaky-warehouse/) | Web | Web service (Node.js) |
 | [WebSocket Masking Mismatch](websocket-mismatch/) | Web / Networking | WebSocket service (Python) |
 | [The Modbus Matrix](modbus-matrix/) | Web / Networking | Modbus TCP service (Python) |
+| [The Port-Knocking Puzzle](port-knocking-puzzle/) | Web / Networking | Web console + your own script |
 
 ## Quick start
 
