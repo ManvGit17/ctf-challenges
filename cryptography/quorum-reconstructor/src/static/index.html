@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asymmetric Quorum Reconstructor</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ASYMMETRIC QUORUM RECONSTRUCTOR</h1>
+            <p class="subtitle">Threshold Secret Reconstruction Engine v3.0</p>
+            <div id="status" class="status-disconnected">DISCONNECTED</div>
+        </header>
+
+        <main>
+            <section class="panel session-panel">
+                <h2>EPOCH STATE</h2>
+                <div class="info-row"><span>Epoch ID:</span> <span id="epoch-id">---</span></div>
+                <div class="info-row"><span>Field prime (p):</span> <span id="field-p">---</span></div>
+                <div class="info-row"><span>Points needed:</span> <span id="points-needed">---</span></div>
+                <div class="info-row"><span>Rotates in:</span> <span id="rotate-in">---</span></div>
+            </section>
+
+            <section class="panel session-panel">
+                <h2>MY LAST SHARE</h2>
+                <div class="info-row"><span>x:</span> <span id="my-x">---</span></div>
+                <div class="info-row"><span>y:</span> <span id="my-y">---</span></div>
+                <p class="hint">
+                    Each new connection to <code>/ws</code> is auto-issued (at most) one share of the
+                    current epoch's secret polynomial, subject to a per-epoch issuance cap. Reconstruction
+                    needs <code id="pn-inline">3</code> independent, same-epoch points.
+                </p>
+            </section>
+
+            <section class="panel control-panel">
+                <h2>MANUAL RECONSTRUCTION</h2>
+                <p class="warning">Submit exactly 3 (x, y) points from the SAME epoch to recover its secret.</p>
+                <div class="input-group">
+                    <label>Epoch ID</label>
+                    <input type="number" id="recon-epoch" placeholder="epoch id">
+                </div>
+                <textarea id="recon-points" rows="4" placeholder='[["x1", "y1"], ["x2", "y2"], ["x3", "y3"]]'></textarea>
+                <button type="button" id="btn-reconstruct">SUBMIT RECONSTRUCTION</button>
+                <p class="hint">
+                    x/y/p values exceed <code>Number.MAX_SAFE_INTEGER</code> -- quote them as strings in
+                    this box, or plain JSON numbers will silently lose precision. This UI only ever gives
+                    you one share per connection, and this node caps itself at a small number of issuances
+                    per epoch -- by design, a single peer should never reach quorum alone. Console helpers
+                    are exposed on <code>window.quorum</code> for scripting your own client:
+                    <code>quorum.openMany(n)</code> opens <code>n</code> parallel connections at once and
+                    logs what each one gets back; <code>quorum.reconstruct(epochId, points, connIndex)</code>
+                    does the GF(p) Lagrange interpolation in-browser (BigInt, precision-safe) and submits
+                    the result over one of the open sockets.
+                </p>
+            </section>
+        </main>
+
+        <aside class="panel terminal-panel">
+            <h2>SYSTEM LOGS</h2>
+            <div id="terminal" class="terminal"></div>
+        </aside>
+    </div>
+
+    <script>
+        const terminal = document.getElementById('terminal');
+        const statusEl = document.getElementById('status');
+
+        function log(msg, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `log-line log-${type}`;
+            div.textContent = `[${new Date().toISOString().split('T')[1].slice(0, -1)}] ${msg}`;
+            terminal.appendChild(div);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        const wsUrl = `ws://${window.location.host}/ws`;
+
+        // --- GF(p) Lagrange interpolation at x=0, done in BigInt since p
+        // exceeds Number.MAX_SAFE_INTEGER. ---
+        function powmod(base, exp, mod) {
+            base = ((base % mod) + mod) % mod;
+            let result = 1n;
+            while (exp > 0n) {
+                if (exp & 1n) result = (result * base) % mod;
+                base = (base * base) % mod;
+                exp >>= 1n;
+            }
+            return result;
+        }
+
+        function lagrangeAtZero(points, p) {
+            let secret = 0n;
+            for (let i = 0; i < points.length; i++) {
+                const [xi, yi] = points[i];
+                let num = 1n, den = 1n;
+                for (let j = 0; j < points.length; j++) {
+                    if (i === j) continue;
+                    const [xj] = points[j];
+                    num = (num * (-xj)) % p;
+                    den = (den * (xi - xj)) % p;
+                }
+                num = ((num % p) + p) % p;
+                den = ((den % p) + p) % p;
+                const inv = powmod(den, p - 2n, p);
+                secret = (secret + ((yi % p) * num % p) * inv) % p;
+            }
+            return ((secret % p) + p) % p;
+        }
+
+        let fieldP = null;
+
+        function openShare() {
+            return new Promise((resolve) => {
+                const sock = new WebSocket(wsUrl);
+                sock.onmessage = (event) => {
+                    const msg = JSON.parse(event.data);
+                    if (msg.type === 'share' && msg.p) {
+                        fieldP = BigInt(msg.p);
+                    }
+                    // Only the first message resolves the promise; switch to a
+                    // persistent logger so later messages (e.g. the reconstruct
+                    // response sent on this same socket) aren't swallowed.
+                    sock.onmessage = (laterEvent) => {
+                        const laterMsg = JSON.parse(laterEvent.data);
+                        log(`socket: ${laterMsg.type} ${laterMsg.message ?? ''}`,
+                            laterMsg.type === 'success' ? 'success' : laterMsg.type === 'error' ? 'error' : 'info');
+                    };
+                    resolve({ sock, msg });
+                };
+            });
+        }
+
+        window.quorum = {
+            _conns: [],
+            openMany: async function (n) {
+                const results = await Promise.all(Array.from({ length: n }, openShare));
+                results.forEach((r) => {
+                    log(`openMany: ${r.msg.type} epoch=${r.msg.epoch_id} x=${r.msg.x ?? ''}`,
+                        r.msg.type === 'share' ? 'success' : 'error');
+                });
+                window.quorum._conns = results;
+                return results;
+            },
+            reconstruct: function (epochId, points, connIndex = 0) {
+                if (!fieldP) {
+                    log('ERR: field prime not known yet -- wait for an "init"-style share message first.', 'error');
+                    return;
+                }
+                // points: array of [x, y] where x/y may be strings, numbers, or
+                // BigInts (as collected from openMany's "share" messages).
+                const bigPoints = points.map(([x, y]) => [BigInt(x), BigInt(y)]);
+                const secret = lagrangeAtZero(bigPoints, fieldP);
+                log(`computed candidate secret c0 = ${secret.toString()}`);
+                const conn = window.quorum._conns[connIndex];
+                if (!conn) {
+                    log('ERR: no open connection at that index -- call quorum.openMany(n) first.', 'error');
+                    return;
+                }
+                // JSON.stringify can't serialize BigInt -- send wire values as strings.
+                const wirePoints = bigPoints.map(([x, y]) => [x.toString(), y.toString()]);
+                conn.sock.send(JSON.stringify({ type: 'reconstruct', epoch_id: epochId, points: wirePoints }));
+                return secret;
+            }
+        };
+
+        let ws = new WebSocket(wsUrl);
+
+        ws.onopen = () => {
+            statusEl.textContent = 'CONNECTED';
+            statusEl.className = 'status-connected';
+            log('WebSocket connection established.', 'success');
+        };
+
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            if (data.type === 'share') {
+                fieldP = BigInt(data.p);
+                document.getElementById('epoch-id').textContent = data.epoch_id;
+                document.getElementById('field-p').textContent = data.p;
+                document.getElementById('points-needed').textContent = data.points_needed;
+                document.getElementById('pn-inline').textContent = data.points_needed;
+                document.getElementById('rotate-in').textContent = `${data.rotate_in}s`;
+                document.getElementById('my-x').textContent = data.x;
+                document.getElementById('my-y').textContent = data.y;
+                log(`Share issued for epoch ${data.epoch_id}: x=${data.x}`, 'success');
+            } else if (data.type === 'quota_exceeded') {
+                document.getElementById('epoch-id').textContent = data.epoch_id;
+                log(`QUOTA: ${data.message}`, 'error');
+            } else if (data.type === 'error') {
+                log(`ERR: ${data.message}`, 'error');
+            } else if (data.type === 'success') {
+                log(`SYS: ${data.message}`, 'success');
+            }
+        };
+
+        ws.onclose = () => {
+            statusEl.textContent = 'DISCONNECTED';
+            statusEl.className = 'status-disconnected';
+            log('WebSocket connection lost. Refresh to reconnect.', 'error');
+        };
+
+        document.getElementById('btn-reconstruct').addEventListener('click', () => {
+            const epochId = parseInt(document.getElementById('recon-epoch').value, 10);
+            let points;
+            try {
+                points = JSON.parse(document.getElementById('recon-points').value);
+            } catch (e) {
+                log('ERR: points must be valid JSON, e.g. [[1,2],[3,4],[5,6]]', 'error');
+                return;
+            }
+            if (!epochId || !Array.isArray(points) || points.length !== 3) {
+                log('ERR: need an epoch id and exactly 3 [x, y] points.', 'error');
+                return;
+            }
+            ws.send(JSON.stringify({ type: 'reconstruct', epoch_id: epochId, points }));
+        });
+
+        // Expose the primary socket to window so players can interact via console.
+        window.ws = ws;
+    </script>
+</body>
+</html>
