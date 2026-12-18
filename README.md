@@ -20,7 +20,7 @@ Challenges are grouped by domain. Open a folder to see what's in it.
 |---|---|
 | [Web Exploitation](web-exploitation/) | [Stark Nightshift](web-exploitation/stark-nightshift/), [The Leaky Warehouse](web-exploitation/leaky-warehouse/), [WebSocket Masking Mismatch](web-exploitation/websocket-mismatch/) |
 | [Network Security](network-security/) | [Pilgrim's Trace](network-security/pilgrim-trace/), [Cipher-Clock Relay](network-security/cipher-clock-relay/), [The Impostor Resolver](network-security/impostor-resolver/), [DNSSEC Matrix](network-security/dnssec-matrix/), [The Modbus Matrix](network-security/modbus-matrix/), [The Port-Knocking Puzzle](network-security/port-knocking-puzzle/) |
-| [Cryptography](cryptography/) | [TLS Session Hijack](cryptography/tls-session-hijack/) |
+| [Cryptography](cryptography/) | [TLS Session Hijack](cryptography/tls-session-hijack/), [Quorum Reconstructor](cryptography/quorum-reconstructor/) |
 | [Reverse Engineering](reverse-engineering/) | [Keyhole](reverse-engineering/keyhole/), [The Handshake Skimmer](reverse-engineering/handshake-skimmer/) |
 | [Binary Exploitation](binary-exploitation/) | [Signed Array Confusion](binary-exploitation/signed-array-confusion/), [Global Pointer Shift](binary-exploitation/global-pointer-shift/) |
 | [Forensics](forensics/) | [Dead Reckoning](forensics/dead-reckoning/) |
