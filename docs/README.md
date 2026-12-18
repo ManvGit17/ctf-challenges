@@ -105,7 +105,7 @@ docker image rm ctf-keyhole            # remove one
 
 ## For challenge authors: adding a new challenge
 
-1. Copy `_template/` to a new folder named after the challenge (lowercase, hyphens, no
+1. Copy `_template/` into the matching domain folder, as a new folder named after the challenge (lowercase, hyphens, no
    "challenge" in the name): `keyhole`, `pilgrim-trace`.
 2. Fill in `challenge.md`. Keep the description short and mysterious, write hints as nudges rather
    than steps, and encode each hint with ROT13 (`echo "hint" | tr 'A-Za-z' 'N-ZA-Mn-za-m'`).
@@ -114,4 +114,4 @@ docker image rm ctf-keyhole            # remove one
    top of `demo.ps1`.
 4. Write `solution/WRITEUP.md` and a solve script, and check the solve script works against a
    fresh `demo.ps1` run.
-5. Add a row to the challenge table in the root `README.md`.
+5. Add the challenge to the domain folder's `README.md` and to the table in the root `README.md`.

@@ -14,21 +14,17 @@ watch the repo to see them land.
 
 ## Challenges
 
-| Challenge | Category | Runs as |
-|---|---|---|
-| [Keyhole](keyhole/) | Reverse Engineering | HTTP service + Linux binary |
-| [Pilgrim's Trace](pilgrim-trace/) | Forensics (network) | PCAP file + TCP relay |
-| [Cipher-Clock Relay](cipher-clock-relay/) | Network / Forensics | PCAP file + TCP relay |
-| [Stark Nightshift](stark-nightshift/) | Web / Networking | Web console (browser only) |
-| [Dead Reckoning](dead-reckoning/) | Forensics / Crypto / OSINT | PNG file (nothing to run) |
-| [The Impostor Resolver](impostor-resolver/) | Web / Networking | Web console + your own script |
-| [The Handshake Skimmer](handshake-skimmer/) | Forensics / Reverse Engineering | HTTP API + Linux binary |
-| [DNSSEC Matrix](dnssec-matrix/) | Web / Networking | Web console + your own script |
-| [TLS Session Hijack](tls-session-hijack/) | Network / Cryptography | TCP service (Python) |
-| [The Leaky Warehouse](leaky-warehouse/) | Web | Web service (Node.js) |
-| [WebSocket Masking Mismatch](websocket-mismatch/) | Web / Networking | WebSocket service (Python) |
-| [The Modbus Matrix](modbus-matrix/) | Web / Networking | Modbus TCP service (Python) |
-| [The Port-Knocking Puzzle](port-knocking-puzzle/) | Web / Networking | Web console + your own script |
+Challenges are grouped by domain. Open a folder to see what's in it.
+
+| Domain | Challenges |
+|---|---|
+| [Web Exploitation](web-exploitation/) | [Stark Nightshift](web-exploitation/stark-nightshift/), [The Leaky Warehouse](web-exploitation/leaky-warehouse/), [WebSocket Masking Mismatch](web-exploitation/websocket-mismatch/) |
+| [Network Security](network-security/) | [Pilgrim's Trace](network-security/pilgrim-trace/), [Cipher-Clock Relay](network-security/cipher-clock-relay/), [The Impostor Resolver](network-security/impostor-resolver/), [DNSSEC Matrix](network-security/dnssec-matrix/), [The Modbus Matrix](network-security/modbus-matrix/), [The Port-Knocking Puzzle](network-security/port-knocking-puzzle/) |
+| [Cryptography](cryptography/) | [TLS Session Hijack](cryptography/tls-session-hijack/) |
+| [Reverse Engineering](reverse-engineering/) | [Keyhole](reverse-engineering/keyhole/), [The Handshake Skimmer](reverse-engineering/handshake-skimmer/) |
+| [Binary Exploitation](binary-exploitation/) | [Signed Array Confusion](binary-exploitation/signed-array-confusion/) |
+| [Forensics](forensics/) | [Dead Reckoning](forensics/dead-reckoning/) |
+| [General Skills](general-skills/) | [Dangling Blobs](general-skills/dangling-blobs/) |
 
 ## Quick start
 
@@ -37,7 +33,7 @@ You need [Git](https://git-scm.com/) and
 
 ```powershell
 git clone https://github.com/ManvGit17/ctf-challenges.git
-cd ctf-challenges\keyhole
+cd ctf-challenges\reverse-engineering\keyhole
 .\demo.ps1
 ```
 
@@ -49,11 +45,11 @@ Not on Windows? Every challenge README also has the plain `docker` commands.
 
 ## How each challenge folder is laid out
 
-Every challenge lives in its own folder named after the challenge, and every folder follows the
-same layout:
+Every challenge lives in its own folder inside its domain folder, and every challenge folder
+follows the same layout:
 
 ```
-<challenge-name>/
+<domain>/<challenge-name>/
   challenge.md     The brief: description, category, flag format, ROT13 hints
   README.md        How to run it locally: the one-command demo and the manual docker steps
   demo.ps1         One-command launcher for Windows PowerShell
@@ -86,7 +82,7 @@ You don't need the whole repo. Git's sparse checkout fetches a single folder:
 ```bash
 git clone --filter=blob:none --sparse https://github.com/ManvGit17/ctf-challenges.git
 cd ctf-challenges
-git sparse-checkout set keyhole
+git sparse-checkout set reverse-engineering/keyhole
 ```
 
 Want it without the solution sitting right there? Use pattern mode and exclude it:
@@ -94,11 +90,11 @@ Want it without the solution sitting right there? Use pattern mode and exclude i
 ```bash
 git clone --filter=blob:none --no-checkout https://github.com/ManvGit17/ctf-challenges.git
 cd ctf-challenges
-git sparse-checkout set --no-cone 'keyhole/' '!keyhole/solution/'
+git sparse-checkout set --no-cone 'reverse-engineering/keyhole/' '!reverse-engineering/keyhole/solution/'
 git checkout
 ```
 
-Later, `git sparse-checkout add pilgrim-trace` pulls in another one, and `git pull` picks up
+Later, `git sparse-checkout add network-security/pilgrim-trace` pulls in another one, and `git pull` picks up
 new challenges.
 
 ## More help
