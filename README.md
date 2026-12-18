@@ -23,7 +23,7 @@ Challenges are grouped by domain. Open a folder to see what's in it.
 | [Cryptography](cryptography/) | [TLS Session Hijack](cryptography/tls-session-hijack/), [Quorum Reconstructor](cryptography/quorum-reconstructor/) |
 | [Reverse Engineering](reverse-engineering/) | [Keyhole](reverse-engineering/keyhole/), [The Handshake Skimmer](reverse-engineering/handshake-skimmer/) |
 | [Binary Exploitation](binary-exploitation/) | [Signed Array Confusion](binary-exploitation/signed-array-confusion/), [Global Pointer Shift](binary-exploitation/global-pointer-shift/) |
-| [Forensics](forensics/) | [Dead Reckoning](forensics/dead-reckoning/) |
+| [Forensics](forensics/) | [Dead Reckoning](forensics/dead-reckoning/), [USB Phantom](forensics/usb-phantom/) |
 | [General Skills](general-skills/) | [Dangling Blobs](general-skills/dangling-blobs/) |
 
 ## Quick start
